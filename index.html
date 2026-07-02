@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>인연장부</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap');
+
+  :root{
+    --ink:#5a2a41;
+    --paper:#fdf1f6;
+    --card:#fffafc;
+    --primary:#d6407e;
+    --primary-deep:#a82661;
+    --girl:#ec6ea5;
+    --girl-soft:#ffe1ec;
+    --boy:#6a90d8;
+    --boy-soft:#e2ebfb;
+    --line:#f5cede;
+    --muted:#a8788f;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 15% 0%, #ffe3ee 0%, transparent 45%),
+      radial-gradient(circle at 100% 20%, #ffeef5 0%, transparent 40%),
+      var(--paper);
+    font-family:'Noto Sans KR', sans-serif;
+    color:var(--ink);
+    min-height:100vh;
+    padding-bottom:60px;
+  }
+  header{ padding:34px 20px 20px; text-align:center; }
+  header .eyebrow{ font-size:11px; letter-spacing:5px; color:var(--primary); font-weight:700; }
+  header h1{ font-family:'Gowun Batang', serif; font-size:34px; margin:8px 0 4px; color:var(--primary-deep); }
+  header p{ margin:0; font-size:13px; color:var(--muted); }
+  header .device-note{ font-size:11px; color:var(--muted); margin-top:8px; background:#fff; display:inline-block; padding:5px 12px; border-radius:10px; border:1px solid var(--line); }
+
+  .tabs{ display:flex; justify-content:center; gap:8px; margin:18px auto 0; max-width:480px; padding:0 16px; }
+  .tab{ flex:1; padding:11px 8px; text-align:center; font-size:13px; font-weight:700; background:var(--card); border:1px solid var(--line); border-radius:14px; cursor:pointer; color:var(--muted); transition:all .15s; }
+  .tab.active{ color:#fff; background:linear-gradient(135deg, var(--primary), var(--primary-deep)); border-color:var(--primary-deep); box-shadow:0 3px 10px rgba(216,64,126,0.3); }
+
+  main{ max-width:480px; margin:0 auto; padding:0 16px; }
+  section{display:none;}
+  section.active{display:block;}
+
+  .card-box{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:20px; margin-top:16px; box-shadow:0 4px 16px rgba(216,64,126,0.06); }
+  .card-box h2{ font-family:'Gowun Batang', serif; font-size:17px; margin:0 0 14px; color:var(--primary-deep); display:flex; align-items:center; justify-content:space-between; }
+  .card-box h2 .count{ font-size:12px; font-weight:400; color:var(--muted); background:var(--girl-soft); padding:2px 10px; border-radius:10px; }
+
+  label{ display:block; font-size:12px; color:var(--muted); margin:10px 0 4px; font-weight:500; }
+  input, select, textarea{ width:100%; padding:11px 13px; font-size:14px; border:1.5px solid var(--line); border-radius:10px; background:#fff; font-family:inherit; color:var(--ink); }
+  textarea{ resize:vertical; min-height:110px; line-height:1.6; font-size:13px; }
+  input:focus, select:focus, textarea:focus{ outline:none; border-color:var(--primary); }
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+
+  .gender-toggle{ display:flex; gap:8px; margin-top:4px; }
+  .gender-toggle button{ flex:1; padding:10px; border-radius:10px; border:1.5px solid var(--line); background:#fff; font-size:13px; font-weight:700; cursor:pointer; color:var(--muted); }
+  .gender-toggle button.sel-girl{ background:var(--girl-soft); border-color:var(--girl); color:var(--girl); }
+  .gender-toggle button.sel-boy{ background:var(--boy-soft); border-color:var(--boy); color:var(--boy); }
+
+  button.primary{ margin-top:18px; width:100%; padding:13px; background:linear-gradient(135deg, var(--primary), var(--primary-deep)); color:#fff; border:none; border-radius:12px; font-size:14px; font-weight:700; letter-spacing:1px; cursor:pointer; box-shadow:0 4px 12px rgba(216,64,126,0.28); transition:transform .1s; }
+  button.primary:active{transform:scale(0.98);}
+  button.primary:disabled{ background:#e9dde3; color:#b7a4b0; box-shadow:none; cursor:not-allowed; }
+  button.secondary{ margin-top:10px; width:100%; padding:11px; background:#fff; color:var(--muted); border:1.5px solid var(--line); border-radius:12px; font-size:13px; font-weight:700; cursor:pointer; }
+
+  .field-error{ font-size:12px; color:var(--primary); margin-top:6px; min-height:16px; white-space:pre-line; }
+
+  .divider{ display:flex; align-items:center; gap:10px; margin:22px 0 14px; color:var(--muted); font-size:12px; }
+  .divider .line{ flex:1; height:1px; background:var(--line); }
+
+  .format-hint{ font-size:11.5px; color:var(--muted); background:var(--girl-soft); padding:10px 12px; border-radius:10px; margin:8px 0 10px; line-height:1.7; }
+  .format-hint code{ background:#fff; padding:1px 5px; border-radius:4px; color:var(--primary-deep); }
+
+  .gender-section-title{ font-size:12px; font-weight:700; margin:16px 0 8px; display:flex; align-items:center; gap:6px; }
+  .gender-section-title.girl{color:var(--girl);}
+  .gender-section-title.boy{color:var(--boy);}
+  .gender-section-title .line{flex:1; height:1px; background:currentColor; opacity:.25;}
+
+  .person-card{ background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin-top:10px; position:relative; border-left:5px solid var(--girl); }
+  .person-card.boy{border-left-color:var(--boy);}
+  .person-card.editing{ border:2px solid var(--primary); }
+  .person-card .name{ font-family:'Gowun Batang', serif; font-weight:700; font-size:16px; color:var(--ink); }
+  .person-card .meta{ font-size:12px; color:var(--muted); margin-top:6px; line-height:1.9; }
+  .person-card .meta b{color:var(--ink); font-weight:500;}
+  .person-card .actions{ margin-top:8px; display:flex; gap:12px; }
+  .person-card .del, .person-card .edit-link, .person-card .del-confirm-yes, .person-card .del-confirm-no{ font-size:11px; color:var(--muted); cursor:pointer; text-decoration:underline; }
+  .person-card .edit-link{ color:var(--primary); font-weight:700; }
+  .person-card .del-confirm-yes{color:var(--primary); font-weight:700;}
+  .chip{ display:inline-block; font-size:11px; padding:2px 9px; border-radius:10px; margin-left:6px; font-weight:700; }
+  .chip.girl{background:var(--girl-soft); color:var(--girl);}
+  .chip.boy{background:var(--boy-soft); color:var(--boy);}
+
+  .match-card{ background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin-top:12px; }
+  .match-card .pair{ font-family:'Gowun Batang', serif; font-weight:700; font-size:15px; color:var(--ink); display:flex; align-items:center; gap:8px; }
+  .match-card .pair .heart{color:var(--primary); font-weight:400; font-size:13px;}
+  .status-row{ display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+  .status-btn{ font-size:12px; padding:7px 12px; border-radius:16px; border:1.5px solid var(--line); background:#fff; cursor:pointer; color:var(--muted); font-weight:600; }
+  .status-btn.on{ background:var(--boy); color:#fff; border-color:var(--boy); }
+  .status-btn.love.on{ background:var(--primary); border-color:var(--primary-deep); }
+  .match-card .note{margin-top:8px;}
+  .match-card .note input{font-size:12px; padding:9px 12px;}
+  .match-card .del{ display:inline-block; margin-top:8px; font-size:11px; color:var(--muted); cursor:pointer; text-decoration:underline; }
+  .empty{ text-align:center; color:var(--muted); font-size:13px; padding:30px 10px; }
+  .hint{ font-size:12px; color:var(--muted); background:var(--girl-soft); padding:10px 12px; border-radius:10px; margin-top:4px; }
+
+  footer{ max-width:480px; margin:30px auto 0; padding:0 16px; text-align:center; }
+  footer button{ background:none; border:none; font-size:11px; color:var(--muted); text-decoration:underline; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">MATCHMAKER'S LEDGER</div>
+  <h1>인연장부 💌</h1>
+  <p>지인 프로필과 소개팅 기록을 한 장부에</p>
+  <div class="device-note">📱 이 기기·브라우저에만 저장돼요</div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" data-tab="people">인물록</div>
+  <div class="tab" data-tab="add">새 프로필</div>
+  <div class="tab" data-tab="matches">매칭 장부</div>
+</div>
+
+<main>
+  <section id="people" class="active">
+    <div class="card-box">
+      <h2>등록된 사람들 <span class="count" id="peopleCount">0명</span></h2>
+      <div id="peopleContent" class="loading">불러오는 중…</div>
+    </div>
+  </section>
+
+  <section id="add">
+    <div class="card-box">
+      <h2 id="bulkTitle">여러 명 한번에 붙여넣기</h2>
+      <div class="format-hint">
+        한 줄에 한 명씩, <code>이름, 성별, 나이, 키, MBTI, 직업, 사는곳, 직장위치</code> 순서로 콤마(,)로 구분해서 붙여넣어주세요. 엑셀·시트에서 복사한 탭 구분 텍스트도 그대로 붙여넣으면 인식돼요. 성별은 여/남만 넣으면 돼요.
+      </div>
+      <textarea id="bulkInput" placeholder="김민지, 여, 28, 165, ENFP, 초등학교 교사, 서울 마포구, 서울 강남구
+박준호, 남, 29, 178, ISTP, 개발자, 서울 은평구, 경기 판교"></textarea>
+      <button class="primary" id="bulkBtn" onclick="bulkAdd()">붙여넣은 내용 한번에 등록하기</button>
+      <div class="field-error" id="bulkError"></div>
+    </div>
+
+    <div class="divider"><span class="line"></span>또는 한 명씩 직접 입력<span class="line"></span></div>
+
+    <div class="card-box">
+      <h2 id="singleTitle">새 프로필 등록</h2>
+      <label>이름 *</label>
+      <input id="f-name" placeholder="예: 김민지">
+      <label>성별 *</label>
+      <div class="gender-toggle">
+        <button type="button" id="g-girl" onclick="setGender('여')">🌸 여성</button>
+        <button type="button" id="g-boy" onclick="setGender('남')">🌼 남성</button>
+      </div>
+      <div class="row2">
+        <div><label>나이</label><input id="f-age" type="number" placeholder="28"></div>
+        <div><label>키 (cm)</label><input id="f-height" type="number" placeholder="165"></div>
+      </div>
+      <label>MBTI</label>
+      <input id="f-mbti" placeholder="ENFP" maxlength="4">
+      <label>직업</label>
+      <input id="f-job" placeholder="예: 초등학교 교사">
+      <div class="row2">
+        <div><label>사는 곳</label><input id="f-home" placeholder="예: 서울 마포구"></div>
+        <div><label>직장 위치</label><input id="f-work" placeholder="예: 서울 강남구"></div>
+      </div>
+      <button class="primary" id="addBtn" onclick="addPerson()">장부에 등록하기</button>
+      <button class="secondary" id="cancelEditBtn" style="display:none" onclick="cancelEdit()">수정 취소</button>
+      <div class="field-error" id="addError"></div>
+    </div>
+  </section>
+
+  <section id="matches">
+    <div class="card-box">
+      <h2>새 매칭 만들기</h2>
+      <div id="matchFormArea"></div>
+    </div>
+    <div class="card-box">
+      <h2>매칭 기록 <span class="count" id="matchCount">0건</span></h2>
+      <div id="matchList" class="loading">불러오는 중…</div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <button onclick="exportData()">데이터 내보내기(백업)</button>
+  &nbsp;·&nbsp;
+  <button onclick="document.getElementById('importFile').click()">가져오기</button>
+  <input type="file" id="importFile" accept="application/json" style="display:none" onchange="importData(event)">
+</footer>
+
+<script>
+const LS_PEOPLE = 'ledger_people_v1';
+const LS_MATCHES = 'ledger_matches_v1';
+const LS_SEEDED = 'ledger_seeded_v1';
+
+let people = [];
+let matches = [];
+let selectedGender = '여';
+let pendingDelete = null;
+let editingId = null;
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function esc(s){
+  return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function normGender(raw){
+  const s = String(raw||'').trim();
+  if(['여','여성','female','f','w','woman'].includes(s.toLowerCase())) return '여';
+  if(['남','남성','male','m','man'].includes(s.toLowerCase())) return '남';
+  if(s.startsWith('여')) return '여';
+  if(s.startsWith('남')) return '남';
+  return null;
+}
+
+// ---- local storage helpers ----
+function lsGet(key, fallback){
+  try{ const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+  catch(e){ return fallback; }
+}
+function lsSet(key, val){
+  try{ localStorage.setItem(key, JSON.stringify(val)); return true; }
+  catch(e){ return false; }
+}
+
+// ---- gender toggle on single form ----
+function setGender(g){
+  selectedGender = g;
+  document.getElementById('g-girl').className = g==='여' ? 'sel-girl' : '';
+  document.getElementById('g-boy').className = g==='남' ? 'sel-boy' : '';
+}
+setGender('여');
+
+// ---- tabs ----
+document.querySelectorAll('.tab').forEach(t=>{
+  t.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('section').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById(t.dataset.tab).classList.add('active');
+    if(t.dataset.tab==='matches') renderMatchForm();
+  });
+});
+
+// ---- load / seed ----
+function loadAll(){
+  people = lsGet(LS_PEOPLE, []);
+  matches = lsGet(LS_MATCHES, []);
+  maybeSeedExamples();
+  renderPeople();
+  renderMatches();
+  renderMatchForm();
+}
+
+function maybeSeedExamples(){
+  if(people.length > 0) return;
+  if(lsGet(LS_SEEDED, false)) return;
+  const examples = [
+    { name:'김민지', gender:'여', age:'28', height:'165', mbti:'ENFP', job:'초등학교 교사', home:'서울 마포구', work:'서울 강남구' },
+    { name:'이서연', gender:'여', age:'31', height:'160', mbti:'INFJ', job:'디자이너', home:'서울 성동구', work:'서울 성수동' },
+    { name:'박준호', gender:'남', age:'29', height:'178', mbti:'ISTP', job:'개발자', home:'서울 은평구', work:'경기 판교' },
+    { name:'최도윤', gender:'남', age:'32', height:'175', mbti:'ENTJ', job:'회계사', home:'서울 송파구', work:'서울 여의도' }
+  ];
+  people = examples.map(e => ({ id: uid(), createdAt: Date.now()+Math.random(), ...e }));
+  lsSet(LS_PEOPLE, people);
+  lsSet(LS_SEEDED, true);
+}
+
+function persistPeople(){ return lsSet(LS_PEOPLE, people); }
+function persistMatches(){ return lsSet(LS_MATCHES, matches); }
+
+function deletePersonNow(id){
+  people = people.filter(p=>p.id!==id);
+  persistPeople();
+  pendingDelete = null;
+  if(editingId===id) cancelEdit();
+  renderPeople();
+  renderMatchForm();
+}
+function deleteMatchNow(id){
+  matches = matches.filter(m=>m.id!==id);
+  persistMatches();
+  renderMatches();
+}
+
+// ---- add / edit single person ----
+function fillFormFor(p){
+  document.getElementById('f-name').value = p.name||'';
+  setGender(p.gender==='남' ? '남' : '여');
+  document.getElementById('f-age').value = p.age||'';
+  document.getElementById('f-height').value = p.height||'';
+  document.getElementById('f-mbti').value = p.mbti||'';
+  document.getElementById('f-job').value = p.job||'';
+  document.getElementById('f-home').value = p.home||'';
+  document.getElementById('f-work').value = p.work||'';
+}
+function startEdit(id){
+  const p = people.find(x=>x.id===id);
+  if(!p) return;
+  editingId = id;
+  fillFormFor(p);
+  document.getElementById('singleTitle').textContent = `${p.name}님 프로필 수정`;
+  document.getElementById('addBtn').textContent = '수정 내용 저장하기';
+  document.getElementById('cancelEditBtn').style.display = 'block';
+  document.querySelector('.tab[data-tab="add"]').click();
+  document.getElementById('addError').textContent = '';
+}
+function cancelEdit(){
+  editingId = null;
+  ['f-name','f-age','f-height','f-mbti','f-job','f-home','f-work'].forEach(id=>document.getElementById(id).value='');
+  setGender('여');
+  document.getElementById('singleTitle').textContent = '새 프로필 등록';
+  document.getElementById('addBtn').textContent = '장부에 등록하기';
+  document.getElementById('cancelEditBtn').style.display = 'none';
+  document.getElementById('addError').textContent = '';
+}
+
+function addPerson(){
+  const errEl = document.getElementById('addError');
+  errEl.textContent = '';
+
+  const name = document.getElementById('f-name').value.trim();
+  if(!name){ errEl.textContent = '이름을 입력해주세요.'; return; }
+
+  const data = {
+    name,
+    gender: selectedGender,
+    age: document.getElementById('f-age').value,
+    height: document.getElementById('f-height').value,
+    mbti: document.getElementById('f-mbti').value.trim().toUpperCase(),
+    job: document.getElementById('f-job').value.trim(),
+    home: document.getElementById('f-home').value.trim(),
+    work: document.getElementById('f-work').value.trim()
+  };
+
+  if(editingId){
+    const idx = people.findIndex(p=>p.id===editingId);
+    if(idx===-1){ errEl.textContent = '수정할 대상을 찾지 못했어요.'; return; }
+    people[idx] = { ...people[idx], ...data };
+    persistPeople();
+    renderPeople();
+    renderMatchForm();
+    renderMatches();
+    errEl.style.color = 'var(--girl)';
+    errEl.textContent = `${name}님 프로필을 수정했어요 ✓`;
+    cancelEditFieldsOnly();
+    setTimeout(()=>{ errEl.textContent=''; errEl.style.color='var(--primary)'; }, 2200);
+  }else{
+    const p = { id: uid(), createdAt: Date.now(), ...data };
+    people.push(p);
+    persistPeople();
+    renderPeople();
+    renderMatchForm();
+    ['f-name','f-age','f-height','f-mbti','f-job','f-home','f-work'].forEach(id=>document.getElementById(id).value='');
+    setGender('여');
+    errEl.style.color = 'var(--girl)';
+    errEl.textContent = `${name}님을 장부에 등록했어요 ✓`;
+    setTimeout(()=>{ errEl.textContent=''; errEl.style.color='var(--primary)'; }, 2200);
+  }
+}
+function cancelEditFieldsOnly(){
+  editingId = null;
+  ['f-name','f-age','f-height','f-mbti','f-job','f-home','f-work'].forEach(id=>document.getElementById(id).value='');
+  setGender('여');
+  document.getElementById('singleTitle').textContent = '새 프로필 등록';
+  document.getElementById('addBtn').textContent = '장부에 등록하기';
+  document.getElementById('cancelEditBtn').style.display = 'none';
+}
+
+// ---- bulk add ----
+function bulkAdd(){
+  const ta = document.getElementById('bulkInput');
+  const errEl = document.getElementById('bulkError');
+  errEl.textContent = '';
+
+  const raw = ta.value.trim();
+  if(!raw){ errEl.textContent = '붙여넣을 내용을 입력해주세요.'; return; }
+
+  const lines = raw.split('\n').map(l=>l.trim()).filter(l=>l.length>0);
+  const parsed = [];
+  const failedLines = [];
+
+  for(const line of lines){
+    const delim = line.includes('\t') ? '\t' : ',';
+    const parts = line.split(delim).map(s=>s.trim());
+    const name = parts[0] || '';
+    const genderRaw = parts[1] || '';
+    if(!name){ failedLines.push(line); continue; }
+    const gender = normGender(genderRaw) || '여';
+    parsed.push({
+      id: uid(),
+      createdAt: Date.now()+Math.random(),
+      name,
+      gender,
+      age: parts[2] || '',
+      height: parts[3] || '',
+      mbti: (parts[4]||'').toUpperCase(),
+      job: parts[5] || '',
+      home: parts[6] || '',
+      work: parts[7] || ''
+    });
+  }
+
+  if(parsed.length===0){
+    errEl.textContent = '인식할 수 있는 줄이 없어요. 이름은 꼭 첫번째 항목으로 넣어주세요.';
+    return;
+  }
+
+  people = people.concat(parsed);
+  persistPeople();
+  renderPeople();
+  renderMatchForm();
+  ta.value = '';
+  errEl.style.color = 'var(--girl)';
+  let msg = `${parsed.length}명 등록 완료 ✓`;
+  if(failedLines.length) msg += `\n(${failedLines.length}줄은 이름이 없어 건너뛰었어요)`;
+  errEl.textContent = msg;
+  setTimeout(()=>{ errEl.textContent=''; errEl.style.color='var(--primary)'; }, 3200);
+}
+
+// ---- render people (grouped by gender) ----
+function renderPeople(){
+  const box = document.getElementById('peopleContent');
+  document.getElementById('peopleCount').textContent = people.length + '명';
+  if(people.length===0){
+    box.innerHTML = '<div class="empty">아직 등록된 사람이 없어요.<br>‘새 프로필’ 탭에서 첫 인물을 등록해보세요.</div>';
+    return;
+  }
+  const girls = people.filter(p=>p.gender==='여');
+  const boys = people.filter(p=>p.gender==='남');
+
+  function cardHtml(p){
+    const del = pendingDelete===p.id
+      ? `<span class="del-confirm-yes" onclick="deletePersonNow('${p.id}')">정말 삭제</span> · <span class="del-confirm-no" onclick="pendingDelete=null; renderPeople();">취소</span>`
+      : `<span class="del" onclick="pendingDelete='${p.id}'; renderPeople();">삭제</span>`;
+    return `
+    <div class="person-card ${p.gender==='남'?'boy':''} ${editingId===p.id?'editing':''}">
+      <div class="name">${esc(p.name)}<span class="chip ${p.gender==='남'?'boy':'girl'}">${p.gender==='남'?'🌼 남':'🌸 여'}</span></div>
+      <div class="meta">
+        <b>나이</b> ${esc(p.age||'-')}세 · <b>키</b> ${esc(p.height||'-')}cm · <b>MBTI</b> ${esc(p.mbti||'-')}<br>
+        <b>직업</b> ${esc(p.job||'-')}<br>
+        <b>사는 곳</b> ${esc(p.home||'-')} · <b>직장</b> ${esc(p.work||'-')}
+      </div>
+      <div class="actions">
+        <span class="edit-link" onclick="startEdit('${p.id}')">수정</span>
+        ${del}
+      </div>
+    </div>`;
+  }
+
+  let html = '';
+  html += `<div class="gender-section-title girl">🌸 여성 ${girls.length}명<span class="line"></span></div>`;
+  html += girls.length ? girls.map(cardHtml).join('') : '<div class="empty" style="padding:14px;">등록된 여성이 없어요</div>';
+  html += `<div class="gender-section-title boy">🌼 남성 ${boys.length}명<span class="line"></span></div>`;
+  html += boys.length ? boys.map(cardHtml).join('') : '<div class="empty" style="padding:14px;">등록된 남성이 없어요</div>';
+
+  box.innerHTML = html;
+}
+
+// ---- match form ----
+function renderMatchForm(){
+  const area = document.getElementById('matchFormArea');
+  const girls = people.filter(p=>p.gender==='여');
+  const boys = people.filter(p=>p.gender==='남');
+
+  if(girls.length===0 || boys.length===0){
+    area.innerHTML = `<div class="hint">매칭을 만들려면 여성과 남성이 각각 최소 1명씩 등록되어 있어야 해요.<br>지금은 여성 ${girls.length}명, 남성 ${boys.length}명이 등록되어 있어요.</div>`;
+    return;
+  }
+
+  area.innerHTML = `
+    <label>🌸 여성</label>
+    <select id="m-girl">${girls.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select>
+    <label>🌼 남성</label>
+    <select id="m-boy">${boys.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select>
+    <button class="primary" id="matchBtn" onclick="addMatch()">소개팅 주선하기</button>
+    <div class="field-error" id="matchError"></div>
+  `;
+}
+
+function addMatch(){
+  const girlSel = document.getElementById('m-girl');
+  const boySel = document.getElementById('m-boy');
+  const errEl = document.getElementById('matchError');
+  if(!girlSel || !boySel) return;
+
+  const aId = girlSel.value;
+  const bId = boySel.value;
+
+  const already = matches.find(m => (m.aId===aId && m.bId===bId));
+  if(already){ errEl.textContent = '이미 등록된 매칭이에요. 아래 매칭 기록에서 확인해주세요.'; return; }
+
+  const m = { id: uid(), aId, bId, met:false, dating:false, note:'', createdAt: Date.now() };
+  matches.unshift(m);
+  persistMatches();
+  renderMatches();
+  errEl.style.color = 'var(--girl)';
+  errEl.textContent = '매칭을 주선했어요 ✓';
+  setTimeout(()=>{ errEl.textContent=''; errEl.style.color='var(--primary)'; }, 2000);
+}
+
+function personName(id){ const p = people.find(p=>p.id===id); return p ? p.name : '(삭제된 사람)'; }
+
+function renderMatches(){
+  const box = document.getElementById('matchList');
+  document.getElementById('matchCount').textContent = matches.length + '건';
+  if(matches.length===0){
+    box.innerHTML = '<div class="empty">아직 주선한 매칭이 없어요.</div>';
+    return;
+  }
+  box.innerHTML = matches.map(m=>`
+    <div class="match-card">
+      <div class="pair">🌸 ${esc(personName(m.aId))} <span class="heart">×</span> 🌼 ${esc(personName(m.bId))}</div>
+      <div class="status-row">
+        <button class="status-btn ${m.met?'on':''}" onclick="toggleMet('${m.id}')">${m.met?'✓ 소개팅 완료':'소개팅 여부 체크'}</button>
+        <button class="status-btn love ${m.dating?'on':''}" onclick="toggleDating('${m.id}')">${m.dating?'💗 연애중':'연애 시작?'}</button>
+      </div>
+      <div class="note">
+        <input placeholder="메모 (분위기, 다음 약속 등)" value="${esc(m.note||'')}" onchange="updateNote('${m.id}', this.value)">
+      </div>
+      <span class="del" onclick="deleteMatchNow('${m.id}')">이 기록 삭제</span>
+    </div>
+  `).join('');
+}
+
+function toggleMet(id){ const m = matches.find(x=>x.id===id); m.met = !m.met; persistMatches(); renderMatches(); }
+function toggleDating(id){ const m = matches.find(x=>x.id===id); m.dating = !m.dating; if(m.dating) m.met = true; persistMatches(); renderMatches(); }
+function updateNote(id, val){ const m = matches.find(x=>x.id===id); m.note = val; persistMatches(); }
+
+// ---- backup export / import ----
+function exportData(){
+  const blob = new Blob([JSON.stringify({ people, matches }, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'ledger_backup.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+function importData(evt){
+  const file = evt.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const data = JSON.parse(reader.result);
+      if(Array.isArray(data.people)) people = data.people;
+      if(Array.isArray(data.matches)) matches = data.matches;
+      persistPeople();
+      persistMatches();
+      renderPeople();
+      renderMatches();
+      renderMatchForm();
+    }catch(e){ /* ignore invalid file */ }
+    evt.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+loadAll();
+</script>
+</body>
+</html>
